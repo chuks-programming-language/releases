@@ -5,19 +5,21 @@
 </p>
 
 <p align="center">
-  <strong>Simple. Fast. Expressive.</strong><br/>
-  A modern programming language with a built-in VM, AOT compiler, HTTP server, and structured concurrency, all in a single binary.
+  <strong>Write it like a script. Ship it as a native binary.</strong><br/>
+  A statically typed language with a bytecode VM, a native compiler, an HTTP server and structured concurrency, all in one binary.
 </p>
 
 <p align="center">
-  <a href="https://chuks.org">Website</a> · <a href="https://chuks.org/getting-started/installation/">Installation</a> · <a href="https://chuks.org/getting-started/why-chuks/">Why Chuks?</a> · <a href="https://github.com/chuks-programming-language/releases/releases">Downloads</a>
+  <a href="https://chuks.org">Website</a> · <a href="https://chuks.org/getting-started/installation/">Installation</a> · <a href="https://chuks.org/getting-started/why-chuks/">Why Chuks?</a> · <a href="https://registry.chuks.org">Packages</a> · <a href="https://github.com/chuks-programming-language/releases/releases">Downloads</a>
 </p>
 
 ---
 
 ## What is Chuks?
 
-Chuks pairs the feel of a scripting language with the speed of a compiled one. The same source runs on a bytecode VM while you develop (`chuks run`) and compiles to a single native binary for production (`chuks build`), with static types, a built-in HTTP server and structured concurrency.
+Chuks pairs the feel of a scripting language with the speed of a compiled one. The same source runs on a bytecode VM while you develop (`chuks run`) and compiles to a single native binary for production (`chuks build`).
+
+Its built-in HTTP server was the fastest Hello-World server we measured on both macOS and Linux: **286,021 requests/sec on a Mac mini, 811,942 on Linux**, with the same code and no framework.
 
 ```chuks
 import { createServer, Request, Response } from "std/http"
@@ -33,15 +35,15 @@ app.listen(9000)
 
 ### Key Features
 
-- **VM and native, one language:** `chuks run` for development, `chuks build` for a production native binary. Both are held to the same output by every test.
-- **Built-in HTTP server:** multi-core, production-grade, no framework needed.
-- **Structured concurrency:** `spawn` and `await`, with automatic parent-child cancellation.
-- **Static types:** errors caught at compile time, not in production.
-- **Classes, generics, closures:** inheritance, abstract classes and interfaces.
-- **Package manager:** `chuks add`, `chuks install`, `chuks publish`, with semver constraints and supply-chain checks.
-- **Single binary deployment:** no runtime, no dependencies.
-- **Rich standard library:** HTTP, JSON, crypto, JWT, database drivers, file system, and more.
-- **IDE support:** a VS Code extension with go-to-definition, find references, rename, inlay hints, and more.
+- **Two backends that always agree.** `chuks run` for development, `chuks build` for a production binary. Every commit runs every test program on both and compares the output, and every night thousands of generated programs that cross the language's features run the same way, so a program means the same thing in both modes.
+- **An HTTP server built for throughput.** The native binary runs a handler directly on the event loop when the compiler proves it never waits, and moves a busy route to a worker pool on its own.
+- **Static types without the ceremony.** Errors are caught at compile time; arrows take their parameter types from where they land; values crossing `any` are checked where they land.
+- **Structured concurrency.** `spawn` and `await`, with tasks cancelled along with their parent, and a dropped task's failure always reported.
+- **An AI and data stack.** Agents, retrieval-augmented generation, an embedded vector store, embeddings, DuckDB, Polars, XGBoost and LightGBM, as packages. See [AI & Data](https://chuks.org/ai-data/) on the website.
+- **Calls into C and Rust**, for the libraries you already rely on.
+- **A package manager with supply-chain checks.** `chuks add`, `chuks install` and `chuks publish`, with semver constraints, declared permissions and reviewed publishes. Browse packages on the [Chuks package registry](https://registry.chuks.org).
+- **One binary to deploy.** No runtime, no dependencies, and the standard library (HTTP, JSON, crypto, JWT, database drivers, file system and more) built in.
+- **Editor support.** A VS Code extension with go-to-definition, find references, rename and inlay hints.
 
 ### Performance
 
@@ -59,8 +61,12 @@ October 2026.
 | Node.js         |                  142,117 |                      111,686 |
 | Python 3        |                   21,564 |                       16,306 |
 
-With real CPU work in every request (Linux), Go's `net/http` leads by 4%: 507,363 req/s
-against Chuks native's 487,839, which uses less CPU per request (17.8 µs against 18.8 µs).
+Chuks native leads on both platforms, the VM is second on macOS, and the native binary is
+ahead of every other runtime at every concurrency tested, from 100 to 500 connections.
+
+With real CPU work in every request (Linux), Chuks native serves 487,839 req/s: 1.9× Java,
+5.5× Bun and 6.8× Node.js, using the least CPU per request of any multi-core server (17.8 µs).
+Go's `net/http` serves 4% more there (507,363 req/s), at 18.8 µs per request.
 
 The full tables, the method and the machine details are on the
 [benchmarks page](https://chuks.org/advanced/benchmarks/). The scripts that produce them are
@@ -163,6 +169,7 @@ For the best development experience, install the official [Chuks VS Code extensi
 ## Learn More
 
 - [Official Website](https://chuks.org)
+- [Package Registry](https://registry.chuks.org)
 - [Installation Guide](https://chuks.org/getting-started/installation/)
 - [Hello World](https://chuks.org/getting-started/hello-world/)
 - [Language Guide](https://chuks.org/guide/program-structure/)
