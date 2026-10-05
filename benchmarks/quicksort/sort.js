@@ -2,7 +2,7 @@ const N = 100000;
 const arr = new Array(N);
 let seed = 42;
 for (let i = 0; i < N; i++) {
-  seed = (seed * 1103515245 + 12345) % 2147483648;
+  seed = (seed * 16807) % 2147483647;
   arr[i] = seed % 1000000;
 }
 

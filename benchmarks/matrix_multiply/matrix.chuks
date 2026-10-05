@@ -8,6 +8,9 @@ function main() {
     var A: []int = [];
     var B: []int = [];
     var C: []int = [];
+    A.reserve(N * N);
+    B.reserve(N * N);
+    C.reserve(N * N);
 
     // Initialize matrices
     for (var i = 0; i < N * N; i++) {

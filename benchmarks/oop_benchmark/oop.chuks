@@ -62,19 +62,11 @@ function main() {
     for (var i = 0; i < N; i++) {
         var r: int = 1 + i % 100;
 
-        if (i % 3 == 0) {
-            var c = new Circle(r);
-            totalArea = totalArea + c.area();
-            totalPerimeter = totalPerimeter + c.perimeter();
-        } else if (i % 3 == 1) {
-            var rect = new Rectangle(r, r * 2);
-            totalArea = totalArea + rect.area();
-            totalPerimeter = totalPerimeter + rect.perimeter();
-        } else {
-            var sq = new Rectangle(r, r);
-            totalArea = totalArea + sq.area();
-            totalPerimeter = totalPerimeter + sq.perimeter();
-        }
+        // Held as the base type, so the calls dispatch rather than bind statically.
+        var s: Shape = i % 3 == 0 ? new Circle(r) :
+            (i % 3 == 1 ? new Rectangle(r, r * 2) : new Rectangle(r, r));
+        totalArea = totalArea + s.area();
+        totalPerimeter = totalPerimeter + s.perimeter();
     }
 
     println(totalArea);

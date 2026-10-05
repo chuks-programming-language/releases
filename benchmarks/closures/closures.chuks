@@ -1,0 +1,78 @@
+// Closures Benchmark
+// Tests: closure capturing, higher-order functions, counter patterns
+
+function makeCounter(): any {
+    var count = 0;
+    return function(): int {
+        count = count + 1;
+        return count;
+    };
+}
+
+function makeAdder(x: int): any {
+    return function(y: int): int {
+        return x + y;
+    };
+}
+
+function main() {
+    // Test 1: Counter closures — each closure has its own state
+    var counter1: any = makeCounter();
+    var counter2: any = makeCounter();
+    
+    var sum1 = 0;
+    for (var i = 0; i < 100000; i++) {
+        sum1 += counter1();
+    }
+    // sum1 = 1 + 2 + 3 + ... + 100000 = 5000050000
+    println(sum1);
+
+    var val2 = 0;
+    for (var i = 0; i < 50000; i++) {
+        val2 = counter2();
+    }
+    // counter2 should be at 50000 (independent from counter1)
+    println(val2);
+
+    // Test 2: Higher-order functions — adders
+    var add10: any = makeAdder(10);
+    var add20: any = makeAdder(20);
+    var sum2 = 0;
+    for (var i = 0; i < 100000; i++) {
+        sum2 += add10(i) + add20(i);
+    }
+    // sum2 = sum of (i+10 + i+20) for i=0..99999
+    // = sum of (2*i + 30) = 2*(99999*100000/2) + 30*100000 = 9999900000 + 3000000 = 10002900000
+    println(sum2);
+
+    // Test 3: Multiple independent closures from same factory
+    var adders: []any = [];
+    for (var i = 0; i < 10; i++) {
+        adders.push(makeAdder(i));
+    }
+    
+    var sum3 = 0;
+    for (var i = 0; i < 10; i++) {
+        for (var j = 0; j < 10000; j++) {
+            sum3 += adders[i](j);
+        }
+    }
+    // For each adder i: sum of (j + i) for j=0..9999 = 9999*10000/2 + i*10000 = 49995000 + i*10000
+    // Total: 10 * 49995000 + (0+1+...+9)*10000 = 499950000 + 45*10000 = 499950000 + 450000 = 500400000
+    println(sum3);
+
+    // Test 4: Closure mutation — shared captured variable
+    var shared = 0;
+    var inc: any = function(): int {
+        shared = shared + 1;
+        return shared;
+    };
+    var get: any = function(): int {
+        return shared;
+    };
+    
+    for (var i = 0; i < 100000; i++) {
+        inc();
+    }
+    println(get());
+}

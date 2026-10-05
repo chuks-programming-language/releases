@@ -1,0 +1,59 @@
+import { time } from "std/time"
+
+class TreeNode {
+    var left: TreeNode?
+    var right: TreeNode?
+    var value: int
+
+    constructor(value: int) {
+        this.value = value;
+        this.left = null;
+        this.right = null;
+    }
+
+    check(): int {
+        var l = this.left;
+        var r = this.right;
+        if (l == null || r == null) { return this.value; }
+        return this.value + l.check() - r.check();
+    }
+}
+
+function buildTree(depth: int): TreeNode {
+    if (depth == 0) { return new TreeNode(1); }
+    var node: TreeNode = new TreeNode(depth);
+    node.left = buildTree(depth - 1);
+    node.right = buildTree(depth - 1);
+    return node;
+}
+
+function runOnce(): int {
+    var tree: TreeNode = buildTree(16);
+    var c: int = tree.check();
+    var sum: int = 0;
+    for (var i = 0; i < 1000; i++) {
+        var t: TreeNode = buildTree(10);
+        sum = sum + t.check();
+    }
+    return c + sum;
+}
+
+function main() {
+    const ITERS: int = 12;
+    var times: []int = [];
+    var sink: int = 0;
+    for (var i = 0; i < ITERS; i++) {
+        var t0: int = time.now();
+        sink = sink + runOnce();
+        times.push(time.now() - t0);
+    }
+    var n: int = length(times);
+    var minV: int = 1000000000;
+    var sum: int = 0;
+    for (var i = 3; i < n; i++) {
+        if (times[i] < minV) { minV = times[i]; }
+        sum = sum + times[i];
+    }
+    var mean: float = float(sum) / float(n - 3);
+    println("min=" + string(minV) + " mean=" + string(mean) + " sink=" + string(sink));
+}

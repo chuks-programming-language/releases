@@ -59,10 +59,15 @@ for entry in "${BENCHMARKS[@]}"; do
     echo "────────────────────────────────────────────────────────────────" >> "$REPORT"
     pushd "$dir" > /dev/null
 
+    # `chuks build` emits build/<basename>. Do not guess at this path: a silent
+    # miss drops the AOT row, which is the row the benchmark exists for.
     chuks build "$basename.chuks" > /dev/null 2>&1 || true
-    if [[ -f "build/$basename.chuks.bin" ]]; then
-        xattr -cr "build/$basename.chuks.bin" 2>/dev/null || true
-        codesign --force --sign - "build/$basename.chuks.bin" 2>/dev/null || true
+    AOT_BIN="build/$basename"
+    if [[ -f "$AOT_BIN" ]]; then
+        xattr -cr "$AOT_BIN" 2>/dev/null || true
+        codesign --force --sign - "$AOT_BIN" 2>/dev/null || true
+    else
+        echo "  Chuks AOT          MISSING ($AOT_BIN not built)" >> "../$REPORT"
     fi
     go build -o "${basename}_go" "$basename.go" 2>/dev/null || true
     if [[ -f "${basename}_go" ]]; then
@@ -73,7 +78,7 @@ for entry in "${BENCHMARKS[@]}"; do
 
     {
         bench "Chuks VM"    chuks run "$basename.chuks"
-        [[ -x "build/$basename.chuks.bin" ]] && bench "Chuks AOT"   "./build/$basename.chuks.bin"
+        [[ -x "$AOT_BIN" ]] && bench "Chuks AOT"   "./$AOT_BIN"
         [[ -x "${basename}_go" ]]            && bench "Go"          "./${basename}_go"
         [[ -f "$javaname.class" ]]           && bench "Java"        java "$javaname"
         bench "Node.js"     node "$basename.js"

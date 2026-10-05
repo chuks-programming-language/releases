@@ -21,7 +21,7 @@ public class Sort {
         arr = new int[N];
         int seed = 42;
         for (int i = 0; i < N; i++) {
-            seed = (int)((((long)seed * 1103515245L + 12345L) % 2147483648L));
+            seed = (int)(((long)seed * 16807L) % 2147483647L);
             arr[i] = seed % 1000000;
         }
 

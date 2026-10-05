@@ -1,0 +1,47 @@
+// Matrix multiply warm
+import { time } from "std/time"
+
+function runOnce(N: int): int {
+    var A: []int = [];
+    var B: []int = [];
+    var C: []int = [];
+    for (var i = 0; i < N * N; i++) {
+        A.push(i % 100);
+        B.push((i * 3 + 7) % 100);
+        C.push(0);
+    }
+    for (var i = 0; i < N; i++) {
+        for (var j = 0; j < N; j++) {
+            var sum: int = 0;
+            for (var k = 0; k < N; k++) {
+                sum = sum + A[i * N + k] * B[k * N + j];
+            }
+            C[i * N + j] = sum;
+        }
+    }
+    var checksum: int = 0;
+    for (var i = 0; i < N; i++) {
+        checksum = checksum + C[i * N + i];
+    }
+    return checksum;
+}
+
+function main() {
+    const ITERS: int = 12;
+    var times: []int = [];
+    var sink: int = 0;
+    for (var i = 0; i < ITERS; i++) {
+        var t0: int = time.now();
+        sink = sink + runOnce(200);
+        times.push(time.now() - t0);
+    }
+    var n: int = length(times);
+    var minV: int = 1000000000;
+    var sum: int = 0;
+    for (var i = 3; i < n; i++) {
+        if (times[i] < minV) { minV = times[i]; }
+        sum = sum + times[i];
+    }
+    var mean: float = float(sum) / float(n - 3);
+    println("min=" + string(minV) + " mean=" + string(mean) + " sink=" + string(sink));
+}

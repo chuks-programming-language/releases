@@ -1,13 +1,29 @@
-class Circle:
+# OOP Benchmark
+# Tests: class instantiation, inheritance, method calls, constructor chaining, polymorphism.
+# The Shape base class, the kind field set through the super() call, and the
+# overridden methods are the point: without them this measures neither
+# inheritance nor polymorphism, and the languages are not doing the same work.
+
+class Shape:
+    def __init__(self, kind):
+        self.kind = kind
+    def area(self):
+        return 0
+    def perimeter(self):
+        return 0
+
+class Circle(Shape):
     def __init__(self, radius):
+        super().__init__("circle")
         self.radius = radius
     def area(self):
         return 314 * self.radius * self.radius // 100
     def perimeter(self):
         return 628 * self.radius // 100
 
-class Rectangle:
+class Rectangle(Shape):
     def __init__(self, width, height):
+        super().__init__("rectangle")
         self.width = width
         self.height = height
     def area(self):
@@ -22,18 +38,16 @@ total_perimeter = 0
 for i in range(N):
     r = 1 + i % 100
 
+    # Held as the base type, so the calls dispatch rather than bind statically.
+    s: Shape
     if i % 3 == 0:
-        c = Circle(r)
-        total_area += c.area()
-        total_perimeter += c.perimeter()
+        s = Circle(r)
     elif i % 3 == 1:
-        rect = Rectangle(r, r * 2)
-        total_area += rect.area()
-        total_perimeter += rect.perimeter()
+        s = Rectangle(r, r * 2)
     else:
-        sq = Rectangle(r, r)
-        total_area += sq.area()
-        total_perimeter += sq.perimeter()
+        s = Rectangle(r, r)
+    total_area += s.area()
+    total_perimeter += s.perimeter()
 
 print(total_area)
 print(total_perimeter)

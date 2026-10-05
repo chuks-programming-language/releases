@@ -6,6 +6,7 @@ function main() {
 
     // Create sieve array - all true initially
     var sieve: []bool = [];
+    sieve.reserve(N);
     for (var i = 0; i < N; i++) {
         sieve.push(true);
     }
@@ -14,7 +15,7 @@ function main() {
 
     // Sieve of Eratosthenes
     for (var i = 2; i * i < N; i++) {
-        if (sieve[i] == true) {
+        if (sieve[i]) {
             for (var j = i * i; j < N; j = j + i) {
                 sieve[j] = false;
             }
@@ -24,7 +25,7 @@ function main() {
     // Count primes
     var count: int = 0;
     for (var k = 0; k < N; k++) {
-        if (sieve[k] == true) {
+        if (sieve[k]) {
             count++;
         }
     }

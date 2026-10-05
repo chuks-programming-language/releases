@@ -1,0 +1,12 @@
+Chuks        /           143464.0042 req/s   avg=0.0014s     p50=s           p99=s         
+Chuks        /json       140100.4415 req/s   avg=0.0014s     p50=s           p99=s         
+Go           /           142041.1586 req/s   avg=0.0014s     p50=s           p99=s         
+Go           /json       143936.3915 req/s   avg=0.0014s     p50=s           p99=s         
+Java         /            92252.7133 req/s   avg=0.0021s     p50=s           p99=s         
+Java         /json        97984.4557 req/s   avg=0.0020s     p50=s           p99=s         
+Bun          /           106398.6649 req/s   avg=0.0019s     p50=s           p99=s         
+Bun          /json       105437.4488 req/s   avg=0.0019s     p50=s           p99=s         
+Node.js      /            89503.3460 req/s   avg=0.0022s     p50=s           p99=s         
+Node.js      /json        88902.4548 req/s   avg=0.0022s     p50=s           p99=s         
+Python       /             4202.7661 req/s   avg=0.0035s     p50=s           p99=s         
+Python       /json         6274.5643 req/s   avg=0.0041s     p50=s           p99=s         

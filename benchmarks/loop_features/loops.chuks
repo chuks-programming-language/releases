@@ -1,0 +1,92 @@
+// Loop Features Benchmark
+// Tests: while loops, for...of, for...in, break, continue, nested loops
+
+function main() {
+    // Test 1: While loop — compute collatz sequence lengths
+    var totalSteps = 0;
+    for (var start = 1; start <= 10000; start++) {
+        var n = start;
+        var steps = 0;
+        while (n != 1) {
+            if (n % 2 == 0) {
+                n = n / 2;
+            } else {
+                n = 3 * n + 1;
+            }
+            steps++;
+        }
+        totalSteps += steps;
+    }
+    println(totalSteps);
+
+    // Test 2: For...of loop — sum array elements
+    var arr: []int = [];
+    for (var i = 0; i < 1000; i++) {
+        arr.push(i * i);
+    }
+    var sumOf = 0;
+    for (var val of arr) {
+        sumOf += val;
+    }
+    // sum of i^2 for i=0..999 = 999*1000*1999/6 = 332833500
+    println(sumOf);
+
+    // Test 3: For...in loop — iterate over map keys
+    var m: map[string]int = {};
+    for (var i = 0; i < 1000; i++) {
+        var key = "key_" + string(i);
+        m[key] = i;
+    }
+    var sumIn = 0;
+    for (var k in m) {
+        sumIn += m[k];
+    }
+    // sum of 0..999 = 499500
+    println(sumIn);
+
+    // Test 4: Break — find first prime above 100000
+    var candidate = 100001;
+    while (true) {
+        var isPrime = true;
+        var d = 2;
+        while (d * d <= candidate) {
+            if (candidate % d == 0) {
+                isPrime = false;
+                break;
+            }
+            d++;
+        }
+        if (isPrime) {
+            break;
+        }
+        candidate++;
+    }
+    println(candidate);
+
+    // Test 5: Continue — sum of non-divisible-by-3 numbers
+    var sumCont = 0;
+    for (var i = 0; i < 100000; i++) {
+        if (i % 3 == 0) {
+            continue;
+        }
+        sumCont += i;
+    }
+    // Total sum 0..99999 = 4999950000
+    // Sum of multiples of 3 (0,3,6,...,99999) = 3*(0+1+2+...+33333) = 3*33333*33334/2 = 1666683333
+    // sumCont = 4999950000 - 1666683333 = 3333266667
+    println(sumCont);
+
+    // Test 6: Nested for + while — matrix element counting
+    var count = 0;
+    for (var i = 0; i < 100; i++) {
+        for (var j = 0; j < 100; j++) {
+            var k = 0;
+            while (k < 10) {
+                count++;
+                k++;
+            }
+        }
+    }
+    // 100 * 100 * 10 = 100000
+    println(count);
+}

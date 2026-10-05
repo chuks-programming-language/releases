@@ -1,0 +1,55 @@
+--- Benchmarking Chuks (VM) ---
+100000
+30000
+
+real	0m0.390s
+user	0m0.935s
+sys	0m0.137s
+
+--- Benchmarking Chuks (AOT) ---
+100000
+30000
+
+real	0m0.048s
+user	0m0.001s
+sys	0m0.002s
+
+--- Benchmarking Go ---
+100000
+30000
+
+real	0m0.040s
+user	0m0.001s
+sys	0m0.002s
+
+--- Benchmarking Java ---
+100000
+30000
+
+real	0m0.026s
+user	0m0.018s
+sys	0m0.012s
+
+--- Benchmarking Node.js ---
+100000
+30000
+
+real	0m0.020s
+user	0m0.015s
+sys	0m0.005s
+
+--- Benchmarking Bun.js ---
+100000
+30000
+
+real	0m0.010s
+user	0m0.005s
+sys	0m0.004s
+
+--- Benchmarking Python ---
+100000
+30000
+
+real	0m0.023s
+user	0m0.016s
+sys	0m0.005s

@@ -1,3 +1,12 @@
+// N-Body Simulation Benchmark
+// Tests: floating-point arithmetic, loops, array access, complex math
+//
+// The float64(...) wrappers are rounding barriers. Without them Go is free to
+// contract `a*b + c` into a single fused multiply-add, which rounds once
+// instead of twice and produces a different answer from the other four
+// languages, whose specs forbid the fusion. The barriers are what the Chuks
+// compiler emits for the same reason, so all five compute the same thing.
+
 package main
 
 import "fmt"
@@ -24,32 +33,32 @@ func main() {
 				dx := x[i] - x[j]
 				dy := y[i] - y[j]
 				dz := z[i] - z[j]
-				dist2 := dx*dx + dy*dy + dz*dz
-				mag := dt / (dist2*100.0 + 0.001)
+				dist2 := float64(dx*dx) + float64(dy*dy) + float64(dz*dz)
+				mag := dt / (float64(dist2*100.0) + 0.001)
 
-				fx := dx * mag
-				fy := dy * mag
-				fz := dz * mag
+				fx := float64(dx * mag)
+				fy := float64(dy * mag)
+				fz := float64(dz * mag)
 
-				vx[i] -= fx * mass[j]
-				vy[i] -= fy * mass[j]
-				vz[i] -= fz * mass[j]
-				vx[j] += fx * mass[i]
-				vy[j] += fy * mass[i]
-				vz[j] += fz * mass[i]
+				vx[i] -= float64(fx * mass[j])
+				vy[i] -= float64(fy * mass[j])
+				vz[i] -= float64(fz * mass[j])
+				vx[j] += float64(fx * mass[i])
+				vy[j] += float64(fy * mass[i])
+				vz[j] += float64(fz * mass[i])
 			}
 		}
 
 		for i := 0; i < N; i++ {
-			x[i] += dt * vx[i]
-			y[i] += dt * vy[i]
-			z[i] += dt * vz[i]
+			x[i] += float64(dt * vx[i])
+			y[i] += float64(dt * vy[i])
+			z[i] += float64(dt * vz[i])
 		}
 	}
 
 	energy := 0.0
 	for i := 0; i < N; i++ {
-		energy += 0.5 * mass[i] * (vx[i]*vx[i] + vy[i]*vy[i] + vz[i]*vz[i])
+		energy += float64(float64(0.5*mass[i]) * (float64(vx[i]*vx[i]) + float64(vy[i]*vy[i]) + float64(vz[i]*vz[i])))
 	}
 	fmt.Println(energy)
 }

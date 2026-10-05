@@ -1,0 +1,54 @@
+import { time } from "std/time"
+
+function runOnce(N: int): int {
+    var arr: []int = [];
+    var seed: int = 42;
+    for (var i = 0; i < N; i++) {
+        seed = (seed * 1103515245 + 12345) % 2147483648;
+        arr.push(seed % 1000000);
+    }
+    var stack: []int = [];
+    stack.push(0);
+    stack.push(N - 1);
+    for (var spin = 0; stack.length > 0; spin++) {
+        var hi: int = stack.pop() ?? 0;
+        var lo: int = stack.pop() ?? 0;
+        if (lo >= hi) { continue; }
+        var pivot: int = arr[hi];
+        var i: int = lo;
+        for (var j = lo; j < hi; j++) {
+            if (arr[j] <= pivot) {
+                var tmp: int = arr[i];
+                arr[i] = arr[j];
+                arr[j] = tmp;
+                i++;
+            }
+        }
+        var tmp2: int = arr[i];
+        arr[i] = arr[hi];
+        arr[hi] = tmp2;
+        if (i - 1 > lo) { stack.push(lo); stack.push(i - 1); }
+        if (i + 1 < hi) { stack.push(i + 1); stack.push(hi); }
+    }
+    return arr[0] + arr[N - 1];
+}
+
+function main() {
+    const ITERS: int = 12;
+    var times: []int = [];
+    var sink: int = 0;
+    for (var i = 0; i < ITERS; i++) {
+        var t0: int = time.now();
+        sink = sink + runOnce(100000);
+        times.push(time.now() - t0);
+    }
+    var n: int = length(times);
+    var minV: int = 1000000000;
+    var sum: int = 0;
+    for (var i = 3; i < n; i++) {
+        if (times[i] < minV) { minV = times[i]; }
+        sum = sum + times[i];
+    }
+    var mean: float = float(sum) / float(n - 3);
+    println("min=" + string(minV) + " mean=" + string(mean) + " sink=" + string(sink));
+}

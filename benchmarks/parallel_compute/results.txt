@@ -1,0 +1,53 @@
+╔══════════════════════════════════════════════════════════════╗
+║     Parallel Computing Benchmark — Prime Count to 5M       ║
+║     4 parallel workers • 2026-03-04 21:35                       ║
+║     Machine: Apple M4 Max  ║
+║     Cores: 16                                                     ║
+╚══════════════════════════════════════════════════════════════╝
+
+━━━ Chuks (AOT) ━━━
+Chuks Parallel Prime Count (N=5000000)
+Sequential: 348513 primes in 111ms
+Parallel:   348513 primes in 40ms
+Speedup:    2x
+pass
+
+━━━ Chuks (VM) ━━━
+Chuks Parallel Prime Count (N=5000000)
+Sequential: 348513 primes in 8987ms
+Parallel:   348513 primes in 3191ms
+Speedup:    2x
+pass
+
+━━━ Go ━━━
+Go Parallel Prime Count (N=5000000)
+Sequential: 348513 primes in 117ms
+Parallel:   348513 primes in 39ms
+Speedup:    3x
+
+━━━ Java ━━━
+Java Parallel Prime Count (N=5000000)
+Sequential: 348513 primes in 129ms
+Parallel:   348513 primes in 49ms
+Speedup:    2x
+
+━━━ Node.js ━━━
+Node.js Parallel Prime Count (N=5000000)
+Sequential: 348513 primes in 182ms
+Parallel:   348513 primes in 71ms
+Speedup:    2x
+
+━━━ Bun ━━━
+Bun Parallel Prime Count (N=5000000)
+Sequential: 348513 primes in 127ms
+Parallel:   348513 primes in 51ms
+Speedup:    2x
+
+━━━ Python ━━━
+Python Parallel Prime Count (N=5000000)
+Sequential: 348513 primes in 7933ms
+Parallel:   348513 primes in 2661ms
+Speedup:    2x
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Done — results saved to results.txt

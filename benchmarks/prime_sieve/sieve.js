@@ -1,5 +1,8 @@
 const N = 1000000;
-const sieve = new Array(N).fill(true);
+const sieve = new Array(N);
+for (let i = 0; i < N; i++) {
+  sieve[i] = true;
+}
 sieve[0] = false;
 sieve[1] = false;
 

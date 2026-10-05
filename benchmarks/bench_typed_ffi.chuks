@@ -1,0 +1,50 @@
+// FFI typed-shape µbench
+//
+// Compares the legacy `lib.symbol().call([...])` path against the
+// Phase F1 typed-shape fast path `lib.bindPI_I().call(p, i)`.
+
+import { c, CSig } from "std/chuksToC"
+import { time } from "std/time"
+
+const N: int = 2000000
+
+const lib = c.load("libSystem.B.dylib")
+// 16-byte zero-filled buffer → strlen returns 0. We're benching FFI
+// dispatch overhead, not C work; the call just needs to be cheap+valid.
+const cstr = c.alloc(16)
+
+// Slow path — generic reflect.Call dispatcher
+const slow = lib.symbol("strlen", CSig.make([CSig.T_PTR, CSig.T_INT], CSig.T_INT))
+
+// Fast path — typed PI_I dispatcher (SyscallN, no reflect)
+const fast = lib.bindPI_I("strlen")
+
+// Warmup
+for (var w: int = 0; w < 10000; w++) {
+  slow.call([cstr, 0])
+  fast.call(cstr, 0)
+}
+
+// Bench slow path
+const s0: int = time.now()
+for (var i: int = 0; i < N; i++) {
+  slow.call([cstr, 0])
+}
+const s1: int = time.now()
+const slowMs: int = s1 - s0
+const slowNs: int = (slowMs * 1000000) / N
+
+// Bench fast path
+const f0: int = time.now()
+for (var j: int = 0; j < N; j++) {
+  fast.call(cstr, 0)
+}
+const f1: int = time.now()
+const fastMs: int = f1 - f0
+const fastNs: int = (fastMs * 1000000) / N
+
+print("── FFI typed-shape µbench ─────────────────────────────")
+print("Iterations:    " + string(N))
+print("Slow (reflect): " + string(slowMs) + " ms total, ~" + string(slowNs) + " ns/call")
+print("Fast (typed):   " + string(fastMs) + " ms total, ~" + string(fastNs) + " ns/call")
+print("Fast is " + string(fastMs * 100 / slowMs) + "% the time of slow (lower=better) — " + string(slowMs * 100 / fastMs / 100) + "× speedup")

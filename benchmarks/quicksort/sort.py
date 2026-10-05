@@ -5,7 +5,7 @@ N = 100000
 arr = [0] * N
 seed = 42
 for i in range(N):
-    seed = (seed * 1103515245 + 12345) % 2147483648
+    seed = (seed * 16807) % 2147483647
     arr[i] = seed % 1000000
 
 def quicksort(lo, hi):

@@ -1,5 +1,7 @@
 N = 1000000
-sieve = [True] * N
+sieve = [False] * N
+for i in range(N):
+    sieve[i] = True
 sieve[0] = False
 sieve[1] = False
 

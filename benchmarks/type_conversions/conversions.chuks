@@ -1,0 +1,55 @@
+// Type Conversions Benchmark
+// Tests: int(), float(), string() builtins under heavy use
+
+function main() {
+    // Test 1: float-to-int conversion (truncation)
+    var sum1 = 0;
+    for (var i = 0; i < 100000; i++) {
+        var f = float(i) + 0.99;
+        sum1 += int(f); // should truncate to i
+    }
+    // sum of 0..99999 = 4999950000
+    println(sum1);
+
+    // Test 2: int-to-string and string length
+    var totalLen = 0;
+    for (var i = 0; i < 100000; i++) {
+        var s = string(i);
+        totalLen += length(s);
+    }
+    // digits: 1*1 + 9*1 + 90*2 + 900*3 + 9000*4 + 90000*5
+    // = 1 + 9 + 180 + 2700 + 36000 + 450000 = 488890 (for 0..99999)
+    // Actually: 0-9: 10 numbers, 1 digit each = 10
+    //          10-99: 90 numbers, 2 digits each = 180
+    //          100-999: 900 numbers, 3 digits each = 2700
+    //          1000-9999: 9000 numbers, 4 digits each = 36000
+    //          10000-99999: 90000 numbers, 5 digits each = 450000
+    //          Total = 488890
+    println(totalLen);
+
+    // Test 3: string-to-int round-trip
+    var sum3 = 0;
+    for (var i = 0; i < 100000; i++) {
+        var s = string(i);
+        var n = int(s);
+        sum3 += n;
+    }
+    // Same as sum of 0..99999 = 4999950000
+    println(sum3);
+
+    // Test 4: int-to-float accumulation
+    var fsum = 0.0;
+    for (var i = 0; i < 100000; i++) {
+        fsum = fsum + float(i);
+    }
+    // float sum of 0..99999 = 4999950000.0
+    println(int(fsum));
+
+    // Test 5: bool-to-int conversion
+    var boolSum = 0;
+    for (var i = 0; i < 100000; i++) {
+        boolSum += int(i % 2 == 0); // true for even numbers
+    }
+    // 50000 even numbers
+    println(boolSum);
+}

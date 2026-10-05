@@ -1,0 +1,27 @@
+// fib(38) - in-process warm benchmark
+import { time } from "std/time"
+
+function fib(n: int): int {
+    if (n <= 1) { return n; }
+    return fib(n - 1) + fib(n - 2);
+}
+
+function main() {
+    const ITERS: int = 12;
+    var times: []int = [];
+    var sink: int = 0;
+    for (var i = 0; i < ITERS; i++) {
+        var t0: int = time.now();
+        sink = sink + fib(36);
+        times.push(time.now() - t0);
+    }
+    var n: int = length(times);
+    var minV: int = 1000000000;
+    var sum: int = 0;
+    for (var i = 3; i < n; i++) {
+        if (times[i] < minV) { minV = times[i]; }
+        sum = sum + times[i];
+    }
+    var mean: float = float(sum) / float(n - 3);
+    println("min=" + string(minV) + " mean=" + string(mean) + " sink=" + string(sink));
+}

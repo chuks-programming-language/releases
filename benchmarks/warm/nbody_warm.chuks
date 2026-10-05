@@ -1,0 +1,63 @@
+import { time } from "std/time"
+
+function runOnce(steps: int): float {
+    var N: int = 5;
+    var x: []float = [0.0, 4.841431, 8.343367, 12.894369, 15.379697];
+    var y: []float = [0.0, -1.160320, 4.124799, -15.201544, -25.632172];
+    var z: []float = [0.0, -0.103860, -0.403093, -0.223581, 0.179258];
+    var vx: []float = [0.0, 0.001660, 0.007699, 0.002965, 0.002681];
+    var vy: []float = [0.0, 0.007699, 0.006286, 0.002378, 0.001628];
+    var vz: []float = [0.0, -0.000069, -0.000169, -0.000030, -0.000015];
+    var mass: []float = [39.478418, 0.037694, 0.011287, 0.001724, 0.000203];
+    var dt: float = 0.01;
+    for (var step = 0; step < steps; step++) {
+        for (var i = 0; i < N; i++) {
+            for (var j = i + 1; j < N; j++) {
+                var dx: float = x[i] - x[j];
+                var dy: float = y[i] - y[j];
+                var dz: float = z[i] - z[j];
+                var dist2: float = dx * dx + dy * dy + dz * dz;
+                var mag: float = dt / (dist2 * 100.0 + 0.001);
+                var fx: float = dx * mag;
+                var fy: float = dy * mag;
+                var fz: float = dz * mag;
+                vx[i] = vx[i] - fx * mass[j];
+                vy[i] = vy[i] - fy * mass[j];
+                vz[i] = vz[i] - fz * mass[j];
+                vx[j] = vx[j] + fx * mass[i];
+                vy[j] = vy[j] + fy * mass[i];
+                vz[j] = vz[j] + fz * mass[i];
+            }
+        }
+        for (var i = 0; i < N; i++) {
+            x[i] = x[i] + dt * vx[i];
+            y[i] = y[i] + dt * vy[i];
+            z[i] = z[i] + dt * vz[i];
+        }
+    }
+    var energy: float = 0.0;
+    for (var i = 0; i < N; i++) {
+        energy = energy + 0.5 * mass[i] * (vx[i] * vx[i] + vy[i] * vy[i] + vz[i] * vz[i]);
+    }
+    return energy;
+}
+
+function main() {
+    const ITERS: int = 12;
+    var times: []int = [];
+    var sink: float = 0.0;
+    for (var i = 0; i < ITERS; i++) {
+        var t0: int = time.now();
+        sink = sink + runOnce(500000);
+        times.push(time.now() - t0);
+    }
+    var n: int = length(times);
+    var minV: int = 1000000000;
+    var sum: int = 0;
+    for (var i = 3; i < n; i++) {
+        if (times[i] < minV) { minV = times[i]; }
+        sum = sum + times[i];
+    }
+    var mean: float = float(sum) / float(n - 3);
+    println("min=" + string(minV) + " mean=" + string(mean) + " sink=" + string(sink));
+}

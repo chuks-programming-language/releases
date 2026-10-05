@@ -1,0 +1,40 @@
+// Compute-bound microbenchmark for the IR optimizer passes.
+//
+// The hot loop is written with deliberate redundancy so the shared-IR passes
+// have something to remove:
+//   - algebraic identities:      base * 1 + 0,  base * 0
+//   - common subexpressions:     (base + 7) * (base - 3) computed twice
+//   - copies:                    materialized intermediates the passes fold away
+//
+// Run both modes and compare wall time:
+//   VM:   time chuks run benchmark/bench_opt.chuks
+//   AOT:  chuks build benchmark/bench_opt.chuks -o build/bench_opt && time build/bench_opt
+//
+// The printed checksum must be identical across VM and AOT (correctness guard).
+
+function kernel(n: int): int {
+    var acc = 0
+    var i = 0
+    while (i < n) {
+        const base = i * 1 + 0              // identity  -> i
+        const e1 = (base + 7) * (base - 3)  // subexpression A
+        const e2 = (base + 7) * (base - 3)  // identical to e1 -> CSE
+        const dup = e1 + e2                 // uses both
+        const zero = base * 0               // absorption -> 0 (int only)
+        acc = acc + dup - e2 + zero
+        i = i + 1
+    }
+    return acc
+}
+
+function main() {
+    var total = 0
+    var r = 0
+    while (r < 200) {
+        total = total + kernel(100000)
+        r = r + 1
+    }
+    println("checksum: " + string(total))
+}
+
+main()
