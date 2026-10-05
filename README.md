@@ -17,7 +17,7 @@
 
 ## What is Chuks?
 
-Chuks bridges scripting-language simplicity with compiled-language performance. It matches Go's HTTP throughput (127K req/s), beats Java/Node.js/Bun on compute benchmarks, and gives you a developer experience closer to TypeScript or Python.
+Chuks pairs the feel of a scripting language with the speed of a compiled one. The same source runs on a bytecode VM while you develop (`chuks run`) and compiles to a single native binary for production (`chuks build`), with static types, a built-in HTTP server and structured concurrency.
 
 ```chuks
 import { createServer, Request, Response } from "std/http"
@@ -33,26 +33,38 @@ app.listen(9000)
 
 ### Key Features
 
-- **VM + AOT dual mode** — REPL for development, `chuks build` for production native binaries
-- **Built-in HTTP server** — Multi-threaded, production-grade, 127K req/s out of the box
-- **Structured concurrency** — `spawn` + `await` with automatic parent-child cancellation
-- **Static types** — Errors caught at compile time, not in production
-- **Classes, generics, closures** — Full OOP with inheritance, abstract classes, and interfaces
-- **Package manager** — `chuks add`, `chuks install`, `chuks publish` with semver constraints and supply chain security
-- **Single binary deployment** — No runtime, no dependencies
-- **Rich standard library** — HTTP, JSON, crypto, JWT, database drivers, file system, and more
-- **IDE support** — VS Code extension with go-to-definition, find references, rename, inlay hints, and more
+- **VM and native, one language:** `chuks run` for development, `chuks build` for a production native binary. Both are held to the same output by every test.
+- **Built-in HTTP server:** multi-core, production-grade, no framework needed.
+- **Structured concurrency:** `spawn` and `await`, with automatic parent-child cancellation.
+- **Static types:** errors caught at compile time, not in production.
+- **Classes, generics, closures:** inheritance, abstract classes and interfaces.
+- **Package manager:** `chuks add`, `chuks install`, `chuks publish`, with semver constraints and supply-chain checks.
+- **Single binary deployment:** no runtime, no dependencies.
+- **Rich standard library:** HTTP, JSON, crypto, JWT, database drivers, file system, and more.
+- **IDE support:** a VS Code extension with go-to-definition, find references, rename, inlay hints, and more.
 
 ### Performance
 
-| Language  | HTTP req/s  | Fibonacci  | Quicksort  |
-| --------- | ----------- | ---------- | ---------- |
-| **Chuks** | **127,141** | **0.105s** | **0.009s** |
-| Go        | 126,885     | 0.095s     | 0.007s     |
-| Bun       | 106,111     | 0.156s     | 0.040s     |
-| Node.js   | 91,113      | 0.228s     | 0.044s     |
-| Java      | 88,424      | 0.086s     | 0.038s     |
-| Python    | 6,114       | 5.35s      | 0.15s      |
+Hello-World HTTP throughput at 500 connections, requests per second, higher is better. Each
+runtime uses the server it ships with, no framework. Median of 3 rounds, Chuks 0.2.0-rc.3,
+October 2026.
+
+| Runtime         | macOS (Mac mini, M5 Pro) | Linux (16 vCPU VM, same Mac) |
+| --------------- | -----------------------: | ---------------------------: |
+| **Chuks native** |             **286,021** |                  **811,942** |
+| Chuks VM        |                  231,463 |                      459,456 |
+| Go (net/http)   |                   96,782 |                      731,986 |
+| Java            |                   52,535 |                      306,565 |
+| Bun             |                  160,053 |                      183,839 |
+| Node.js         |                  142,117 |                      111,686 |
+| Python 3        |                   21,564 |                       16,306 |
+
+With real CPU work in every request (Linux), Go's `net/http` leads by 4%: 507,363 req/s
+against Chuks native's 487,839, which uses less CPU per request (17.8 µs against 18.8 µs).
+
+The full tables, the method and the machine details are on the
+[benchmarks page](https://chuks.org/advanced/benchmarks/). The scripts that produce them are
+in [`benchmarks/`](benchmarks/), so you can rerun them on your own machine.
 
 ---
 
@@ -107,6 +119,22 @@ Expand-Archive chuks.zip -DestinationPath "$env:USERPROFILE\chuks"
 $env:Path += ";$env:USERPROFILE\chuks\chuks-windows-amd64"
 ```
 
+### Pre-release
+
+The newest release candidate is opt-in. With Chuks already installed:
+
+```bash
+chuks upgrade --prerelease
+```
+
+Or install it fresh:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/chuks-programming-language/releases/main/install.sh | CHUKS_PRERELEASE=1 bash
+```
+
+A plain `chuks upgrade` stays on the latest stable release.
+
 ### Verify
 
 Open a new terminal and run:
@@ -119,8 +147,8 @@ chuks --version
 
 Each release archive contains:
 
-- **`chuks`** (or `chuks.exe` on Windows) — the CLI binary with the VM, AOT compiler, and all standard library modules embedded
-- **`scripts/install.sh`** — automated installer (macOS/Linux only)
+- **`chuks`** (or `chuks.exe` on Windows): the CLI, with the VM, the native compiler and every standard library module built in.
+- **`scripts/install.sh`**: the installer (macOS and Linux).
 
 A single binary is all you need. No runtime dependencies, no separate standard library install.
 
